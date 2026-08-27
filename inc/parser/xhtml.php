@@ -749,7 +749,7 @@ class Doku_Renderer_xhtml extends Doku_Renderer
     {
         if (isset($this->smileys[$smiley])) {
             $this->doc .= '<img src="' . DOKU_BASE . 'lib/images/smileys/' . $this->smileys[$smiley] .
-                '" class="icon smiley" alt="' . $this->_xmlEntities($smiley) . '" />';
+                '" class="icon smiley" alt="' . $this->_xmlEntities($smiley) . '" loading="lazy" />';
         } else {
             $this->doc .= $this->_xmlEntities($smiley);
         }

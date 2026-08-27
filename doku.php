@@ -127,6 +127,19 @@ Event::createAndTrigger('DOKUWIKI_STARTED', $tmp);
 //close session
 session_write_close();
 
+// allow browsers to reuse anonymous page views for a short while instead of
+// refetching the document on every navigation (PHP's session handling sends
+// no-store by default)
+if (
+    $ACT === 'show' &&
+    !$INPUT->server->has('REMOTE_USER') &&
+    strtoupper($INPUT->server->str('REQUEST_METHOD')) === 'GET'
+) {
+    header('Cache-Control: private, max-age=60');
+    header_remove('Expires');
+    header_remove('Pragma');
+}
+
 //do the work (picks up what to do from global env)
 act_dispatch();
 
