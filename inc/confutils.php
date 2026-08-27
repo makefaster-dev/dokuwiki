@@ -177,6 +177,29 @@ function getCdnUrls()
 }
 
 /**
+ * Returns the URL of the separately served jQuery UI bundle
+ *
+ * The UI widget library is only used by interaction-time features, so it is loaded
+ * after the page is ready instead of inside the render-critical boot bundle. Only
+ * used when the scripts are served locally (no CDN configured).
+ *
+ * @return string
+ */
+function getJQueryUiUrl()
+{
+    $versions = [];
+    $lines = file(DOKU_INC . 'lib/scripts/jquery/versions');
+    foreach ($lines as $line) {
+        $line = trim(preg_replace('/#.*$/', '', $line));
+        if ($line === '') continue;
+        [$key, $val] = sexplode('=', $line, 2, '');
+        $versions[trim($key)] = trim($val);
+    }
+    $jqmod = md5(implode('-', $versions));
+    return DOKU_BASE . 'lib/exe/jquery.php?ui=1&tseed=' . $jqmod;
+}
+
+/**
  * returns array of wordblock patterns
  *
  */

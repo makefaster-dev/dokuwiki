@@ -387,6 +387,17 @@ function tpl_metaheaders($alt = true)
             ] + ($conf['defer_js'] ? ['defer' => 'defer'] : []);
     }
 
+    // when served locally, the jQuery UI widget library is loaded once the DOM is
+    // ready: it only powers interaction-time features and would otherwise delay the
+    // first render of the page content
+    if (!$conf['jquerycdn']) {
+        $head['script'][] = ['_data' =>
+            'document.addEventListener("DOMContentLoaded",function(){' .
+            'var s=document.createElement("script");' .
+            's.src=' . json_encode(getJQueryUiUrl(), JSON_THROW_ON_ERROR) . ';' .
+            'document.head.appendChild(s);});'];
+    }
+
     // load our javascript dispatcher
     $head['script'][] = [
             '_data' => '',

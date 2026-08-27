@@ -22,11 +22,21 @@ jquery_out();
  */
 function jquery_out()
 {
-    $cache = new Cache('jquery', '.js');
-    $files = [
-        DOKU_INC . 'lib/scripts/jquery/jquery.min.js',
-        DOKU_INC . 'lib/scripts/jquery/jquery-ui.min.js'
-    ];
+    global $INPUT;
+
+    // the UI widget library is only needed for interaction-time features, so it is
+    // requested separately after the page is ready instead of riding in the boot bundle
+    if ($INPUT->bool('ui')) {
+        $cache = new Cache('jqueryui', '.js');
+        $files = [
+            DOKU_INC . 'lib/scripts/jquery/jquery-ui.min.js'
+        ];
+    } else {
+        $cache = new Cache('jquery', '.js');
+        $files = [
+            DOKU_INC . 'lib/scripts/jquery/jquery.min.js'
+        ];
+    }
     $cache_files = $files;
     $cache_files[] = __FILE__;
 
