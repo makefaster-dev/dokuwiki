@@ -39,17 +39,9 @@ function css_out()
     global $config_cascade;
     global $INPUT;
 
-    $isUiBundle = false;
     if ($INPUT->str('s') == 'feed') {
         $mediatypes = ['feed'];
         $type = 'feed';
-    } elseif ($INPUT->bool('ui')) {
-        // the widget-library theme is served as its own bundle and loaded together
-        // with the widget library after the page is ready, keeping it out of the
-        // render-blocking stylesheet
-        $mediatypes = ['screen'];
-        $type = 'ui';
-        $isUiBundle = true;
     } else {
         $mediatypes = ['screen', 'all', 'print', 'speech'];
         $type = '';
@@ -81,28 +73,24 @@ function css_out()
     foreach ($mediatypes as $mediatype) {
         $files = [];
 
-        if ($isUiBundle) {
-            // the separate widget-theme bundle contains the jQuery-UI theme only
+        // load core styles
+        $files[DOKU_INC . 'lib/styles/' . $mediatype . '.css'] = DOKU_BASE . 'lib/styles/';
+
+        // load jQuery-UI theme
+        if ($mediatype == 'screen') {
             $files[DOKU_INC . 'lib/scripts/jquery/jquery-ui-theme/smoothness.css'] =
                 DOKU_BASE . 'lib/scripts/jquery/jquery-ui-theme/';
-        } else {
-            // load core styles
-            $files[DOKU_INC . 'lib/styles/' . $mediatype . '.css'] = DOKU_BASE . 'lib/styles/';
-
-            // load plugin styles
-            $files = array_merge($files, css_pluginstyles($mediatype));
-            // load template styles
-            if (isset($styleini['stylesheets'][$mediatype])) {
-                $files = array_merge($files, $styleini['stylesheets'][$mediatype]);
-            }
-            // load user styles
-            if (
-                isset($config_cascade['userstyle'][$mediatype]) &&
-                is_array($config_cascade['userstyle'][$mediatype])
-            ) {
-                foreach ($config_cascade['userstyle'][$mediatype] as $userstyle) {
-                    $files[$userstyle] = DOKU_BASE;
-                }
+        }
+        // load plugin styles
+        $files = array_merge($files, css_pluginstyles($mediatype));
+        // load template styles
+        if (isset($styleini['stylesheets'][$mediatype])) {
+            $files = array_merge($files, $styleini['stylesheets'][$mediatype]);
+        }
+        // load user styles
+        if (isset($config_cascade['userstyle'][$mediatype]) && is_array($config_cascade['userstyle'][$mediatype])) {
+            foreach ($config_cascade['userstyle'][$mediatype] as $userstyle) {
+                $files[$userstyle] = DOKU_BASE;
             }
         }
 
@@ -144,11 +132,8 @@ function css_out()
     // Fire CSS_STYLES_INCLUDED for one last time to let the
     // plugins decide whether to include the DW default styles.
     // This can be done by preventing the Default.
-    // The separate widget-theme bundle does not need them.
-    if (!$isUiBundle) {
-        $media_files['DW_DEFAULT'] = css_filewrapper('DW_DEFAULT');
-        Event::createAndTrigger('CSS_STYLES_INCLUDED', $media_files['DW_DEFAULT'], 'css_defaultstyles');
-    }
+    $media_files['DW_DEFAULT'] = css_filewrapper('DW_DEFAULT');
+    Event::createAndTrigger('CSS_STYLES_INCLUDED', $media_files['DW_DEFAULT'], 'css_defaultstyles');
 
     // build the stylesheet
     foreach ($mediatypes as $mediatype) {

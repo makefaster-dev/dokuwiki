@@ -387,20 +387,15 @@ function tpl_metaheaders($alt = true)
             ] + ($conf['defer_js'] ? ['defer' => 'defer'] : []);
     }
 
-    // when served locally, the jQuery UI widget library and its theme are loaded
-    // once the DOM is ready: they only power interaction-time features and would
-    // otherwise delay the first render of the page content
+    // when served locally, the jQuery UI widget library is loaded once the DOM is
+    // ready: it only powers interaction-time features and would otherwise delay the
+    // first render of the page content
     if (!$conf['jquerycdn']) {
-        $uiCss = DOKU_BASE . 'lib/exe/css.php?ui=1&t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed;
         $head['script'][] = ['_data' =>
             'document.addEventListener("DOMContentLoaded",function(){' .
             'var s=document.createElement("script");' .
             's.src=' . json_encode(getJQueryUiUrl(), JSON_THROW_ON_ERROR) . ';' .
-            'document.head.appendChild(s);' .
-            'var l=document.createElement("link");' .
-            'l.rel="stylesheet";' .
-            'l.href=' . json_encode($uiCss, JSON_THROW_ON_ERROR) . ';' .
-            'document.head.appendChild(l);});'];
+            'document.head.appendChild(s);});'];
     }
 
     // load our javascript dispatcher
