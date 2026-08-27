@@ -363,23 +363,11 @@ function tpl_metaheaders($alt = true)
         }
     }
 
-    // load stylesheets - when a fresh compiled stylesheet is available in the cache,
-    // it is embedded into the document itself, saving a render-blocking request on
-    // first paint; otherwise fall back to the regular stylesheet link (the first
-    // request will compile and cache it)
-    $cssCache = new \dokuwiki\Cache\Cache('styles' . false . DOKU_BASE . $conf['template'], '.css');
-    $cssDepends = getConfigFiles('main');
-    $cssDepends[] = tpl_incdir() . 'style.ini';
-    $cssDepends[] = DOKU_CONF . 'tpl/' . $conf['template'] . '/style.ini';
-    $cssDepends[] = DOKU_INC . 'lib/exe/css.php';
-    if ($cssCache->useCache(['files' => $cssDepends])) {
-        $head['style'][] = ['_data' => io_readFile($cssCache->cache)];
-    } else {
-        $head['link'][] = [
-            'rel' => 'stylesheet',
-            'href' => DOKU_BASE . 'lib/exe/css.php?t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed
-        ];
-    }
+    // load stylesheets
+    $head['link'][] = [
+        'rel' => 'stylesheet',
+        'href' => DOKU_BASE . 'lib/exe/css.php?t=' . rawurlencode($conf['template']) . '&tseed=' . $tseed
+    ];
 
     $script = "var NS='" . (isset($INFO) ? $INFO['namespace'] : '') . "';";
     if ($conf['useacl'] && $INPUT->server->str('REMOTE_USER')) {
